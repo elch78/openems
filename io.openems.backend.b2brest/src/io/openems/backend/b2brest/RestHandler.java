@@ -38,16 +38,7 @@ public class RestHandler extends Handler.Abstract {
 		try {
 			var user = this.authenticate(request);
 
-			// Determine the target from the path info.
-			var target = request.getHttpURI().getDecodedPath();
-			if (target == null || target.isEmpty() || "/".equals(target)) {
-				throw new OpenemsException("Missing arguments to handle request");
-			}
-			// Remove leading '/' and split by '/'
-			var parts = target.substring(1).split("/");
-			var thisTarget = parts[0];
-
-			if ("jsonrpc".equals(thisTarget)) {
+			if (isJsonRpcTarget(request)) {
 				this.handleJsonRpc(user, request, response);
 			}
 			// Signal that the request has been handled.
@@ -59,6 +50,25 @@ public class RestHandler extends Handler.Abstract {
 			callback.failed(e);
 			return false;
 		}
+	}
+
+	/**
+	 * Checks if the request targets the JSON-RPC endpoint.
+	 *
+	 * @param request the {@link Request}
+	 * @return {@code true} if the request path starts with 'jsonrpc', {@code false}
+	 *         otherwise
+	 * @throws OpenemsException if the request path is missing or empty
+	 */
+	private boolean isJsonRpcTarget(Request request) throws OpenemsException {
+		// Determine the target from the path info.
+		var target = request.getHttpURI().getDecodedPath();
+		if (target == null || target.isEmpty() || "/".equals(target)) {
+			throw new OpenemsException("Missing arguments to handle request");
+		}
+		// Remove leading '/' and split by '/'
+		var parts = target.substring(1).split("/");
+		return "jsonrpc".equals(parts[0]);
 	}
 
 	/**
